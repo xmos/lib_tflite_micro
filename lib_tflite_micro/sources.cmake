@@ -27,16 +27,18 @@ list(APPEND XTFLIB_SOURCES  "${XTFLIB_SRC_DIR}/xcore_interpreter.cc")
 list(APPEND XTFLIB_SOURCES  "${XTFLIB_SRC_DIR}/xcore_profiler.cc")
 list(APPEND XTFLIB_SOURCES  "${XTFLIB_SRC_DIR}/xcore_ops.cc")
 
-list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../fast_flash_read_loop.S")
-list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../fast_flash_read_loop.vx.S")
-list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../fast_flash.c")
-list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../flash_server.c")
 list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../load_weights.c")
 list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../ioserver.c")
 list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../memory_parallel_transport.c")
 list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../memory_transport_ll.S")
 list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../thread_call.S")
-list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../tile_ram_server.c")
+# ram server
+list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../ram/tile_ram_server.c")
+# flash server
+list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../flash/flash_server.c")
+list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../flash/fast_flash_xs3.c")
+list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../flash/fast_flash_read_loop_xs3.S")
+list(APPEND XTFLIB_XCORE_SOURCES "${XTFLIB_SRC_DIR}/../flash/fast_flash_vx4.c")
 
 list(APPEND XTFLIB_KERNEL_SOURCES  "${XTFLIB_SRC_DIR}/../par_invoke_funcs.c")
 list(APPEND XTFLIB_KERNEL_SOURCES  "${XTFLIB_SRC_DIR}/../thread_call_host_emulation.c")

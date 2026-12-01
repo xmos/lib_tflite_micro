@@ -1,79 +1,66 @@
-#ifndef _flash_server_h_
-#define _flash_server_h_
-
-#include "fast_flash.h"
-
-#ifdef __cplusplus
-#define EXTERN_C extern "C"
-#else
-#define EXTERN_C
-#endif
-
-/** Struct holding the "file system" meta information for each client
- * The flash is partitioned and each client has a section in the flash
- * that stores data relevant to that particular client. For example, models
- * parameters, code, etc.
- *
- * This struct caches all information necessary for a client for fast access.
- * The main program must allocate this structure, one per client, prior to
- * calling the flash server.
- *
- * If there is more than one flash device connected to the device, there can be
- * multiple flash servers.
- */
-typedef struct flash {
-  int model_start;            ///< Start address for model.
-  int parameters_start;       ///< Start address of parameters.
-  int operators_start;        ///< Start address for operator-binaries.
-  int execute_in_place_start; ///< Start address for operator-binaries.
-} flash_t;
-
-/** Type representing the commands that the flash server accepts */
-typedef enum flash_command {
-  FLASH_READ_PARAMETERS =
-      0, ///< Read a set of parameters.   // TODO: share with lib_tflite_micro
-  FLASH_READ_PARAMETERS_ASYNC = 1, ///< Read parameters asynchronously.
-  FLASH_READ_SYNCHRONIZE      = 2, ///< Complete async read.
-  FLASH_READ_XIP =
-      3, ///< Read code to execute-in-place throught L2 cache - future extension
-  FLASH_SERVER_QUIT = 4,
-  FLASH_SERVER_INIT = 5, // Initialize flash server with fast flash pattern speed match setup
-  //FLASH_READ_PARAMETERS_COMPRESSED_FLOAT = 6, // Read a set of compressed parameters
-} flash_command_t;
+#pragma once
 
 /**
- * Function that runs a flash-server. A flash server is a thread that serves one
- * or more clients. There is one flash server per flash-device, and the server
- * can serve clients on one or more tiles.
+ * flash_server: a weights server (see weights_server.h) that serves model
+ * parameters from QSPI flash, using fast_flash for the reads.
  *
- * The flash server takes the following commands:
- *   - Read a whole model from the flash.
- *   - Read some parameters from the flash
- *   - (future extension) Read code for an operator from flash
+ * Usage (C, C++ and XC):
+ *   fast_flash_ports_t ports  = { CS, SCLK, SIO, CLKBLK };
+ *   fast_flash_spec_t  spec[] = { FAST_FLASH_SPEC_DEFAULT };
+ *   flash_t            headers[N_CLIENTS];
+ *   flash_server(c_clients, headers, N_CLIENTS, &ports, spec, 1);
  *
- * This function does, at present, never return. It could be made to return if
- * all clients close their connection
- *
- * \param c_flash_clients Array of channels; one per client.
- *                        Each client is served in turn
- * \param headers         Space to store a header for each client
- *                        The header for the client describes the local
- * "filesystem" for that client \param n_flash_clients Number of clients. The
- * arrays in the first and second parameters should have this many entries
- * \param qspi            Structure holding the quad-flash ports. This contains
- * three Ports and a clock-block, the CS_N port, the CLK port, the DATA port and
- * a clock block to be used for the flash. \param flash_spec      Array holding
- * specificiations of flash devices, as per the libquadflash documentation
- * \param n_flash_spec    Number of elements in the spec array.
+ * A client stops the server with chan_out_word(c, FLASH_SERVER_QUIT)
+ * (XC: c <: FLASH_SERVER_QUIT).
  */
-#ifdef __XC__
-void flash_server(chanend c_flash_clients[], flash_t headers[],
-                  int n_flash_clients, fl_QSPIPorts &qspi,
-                  fl_QuadDeviceSpec flash_spec[], int n_flash_spec);
-#else
-EXTERN_C void flash_server(chanend_t *c_flash_clients, flash_t *headers,
-                  int n_flash_clients, fl_QSPIPorts *qspi,
-                  fl_QuadDeviceSpec *flash_spec, int n_flash_spec);
-#endif
 
-#endif
+#include "api.h"               // C_API_START/END, chanend_t
+#include "fast_flash.h"        // fast_flash_ports_t, fast_flash_spec_t
+#include "weights_server.h"    // weights_server_header_t, WEIGHTS_* commands
+
+/* ------------------------------------------------------------------------- */
+/* Constants                                                                 */
+/* ------------------------------------------------------------------------- */
+
+/** Maximum number of clients one flash server can serve. */
+#define FLASH_SERVER_MAX_CLIENTS  2
+
+/** Flash names for the weights-server protocol, used by applications. */
+#define FLASH_SERVER_INIT  WEIGHTS_SERVER_INIT
+#define FLASH_SERVER_QUIT  WEIGHTS_SERVER_QUIT
+
+/* ------------------------------------------------------------------------- */
+/* Types                                                                     */
+/* ------------------------------------------------------------------------- */
+
+/** Per-client header, read from the flash image by the server. */
+typedef weights_server_header_t flash_t;
+
+/* ------------------------------------------------------------------------- */
+/* API                                                                       */
+/* ------------------------------------------------------------------------- */
+
+/** Run a flash server. Connects to the flash, finds and checks the weights
+ * image, reads the client headers, then serves client requests until a
+ * client sends FLASH_SERVER_QUIT.
+ *
+ * There is one flash server per flash device; its clients can be on any tile.
+ *
+ * \param c_flash_clients  channel ends, one per client
+ * \param headers          space for one header per client, filled from flash
+ * \param n_flash_clients  number of clients, 1..FLASH_SERVER_MAX_CLIENTS
+ * \param qspi             QSPI ports and clock block connected to the flash
+ * \param flash_spec       candidate flash device descriptions
+ * \param n_flash_spec     number of entries in flash_spec
+ */
+C_API_START
+
+void flash_server(
+  chanend_t c_flash_clients[],
+  flash_t headers[],
+  int n_flash_clients,
+  fast_flash_ports_t *qspi,
+  fast_flash_spec_t flash_spec[],
+  int n_flash_spec);
+
+C_API_END

@@ -48,6 +48,6 @@ void tile_ram_server(chanend_t *c_tile_ram, tile_ram_header_t *headers, int n_ti
         }
     }
     #elif defined(__VX4B__)
-    assert(0 && "Tile Ram server not supported on VX4A!");
+    assert(0 && "Tile Ram server not supported on VX4!");
     #endif
 }

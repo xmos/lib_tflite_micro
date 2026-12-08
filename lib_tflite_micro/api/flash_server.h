@@ -4,19 +4,18 @@
  * flash_server: a weights server (see weights_server.h) that serves model
  * parameters from QSPI flash, using fast_flash for the reads.
  *
- * Usage (C, C++ and XC):
+ * Usage (C and C++; from XC, declare flash_server() extern "C"):
  *   fast_flash_ports_t ports  = { CS, SCLK, SIO, CLKBLK };
  *   fast_flash_spec_t  spec[] = { FAST_FLASH_SPEC_DEFAULT };
- *   flash_t            headers[N_CLIENTS];
+ *   weights_header_t   headers[N_CLIENTS];
  *   flash_server(c_clients, headers, N_CLIENTS, &ports, spec, 1);
  *
- * A client stops the server with chan_out_word(c, FLASH_SERVER_QUIT)
- * (XC: c <: FLASH_SERVER_QUIT).
+ * A client stops the server with chan_out_word(c, FLASH_SERVER_QUIT).
  */
 
 #include "api.h"               // C_API_START/END, chanend_t
 #include "fast_flash.h"        // fast_flash_ports_t, fast_flash_spec_t
-#include "weights_server.h"    // weights_server_header_t, WEIGHTS_* commands
+#include "weights_server.h"    // weights_header_t, WEIGHTS_* commands
 
 /* ------------------------------------------------------------------------- */
 /* Constants                                                                 */
@@ -28,13 +27,6 @@
 /** Flash names for the weights-server protocol, used by applications. */
 #define FLASH_SERVER_INIT  WEIGHTS_SERVER_INIT
 #define FLASH_SERVER_QUIT  WEIGHTS_SERVER_QUIT
-
-/* ------------------------------------------------------------------------- */
-/* Types                                                                     */
-/* ------------------------------------------------------------------------- */
-
-/** Per-client header, read from the flash image by the server. */
-typedef weights_server_header_t flash_t;
 
 /* ------------------------------------------------------------------------- */
 /* API                                                                       */
@@ -57,7 +49,7 @@ C_API_START
 
 void flash_server(
   chanend_t c_flash_clients[],
-  flash_t headers[],
+  weights_header_t headers[],
   int n_flash_clients,
   fast_flash_ports_t *qspi,
   fast_flash_spec_t flash_spec[],

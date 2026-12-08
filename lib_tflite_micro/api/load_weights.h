@@ -41,8 +41,6 @@ void load_weights_synchronous(chanend_t c_flash_or_tile, int *data_ptr[], int da
  * @param  N                   number of blocks in data_ptr and data_sizes_in_words
  *
  * @param  external_addr       address in flash or tile ram
- *
- * @param  model_thread_count  number of threads available
  */ 
 void load_weights_asynchronous(chanend_t c_flash_or_tile, int *data_ptr[], int data_sizes_in_words[],
                                int N, int external_addr);

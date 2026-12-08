@@ -66,7 +66,28 @@ typedef struct {
   unsigned flash_sclk_hz;  ///< Maximum QSPI SCLK for the board/device.
 } fast_flash_spec_t;
 
-#define FAST_FLASH_SPEC_DEFAULT  { 0, 600000000, 50000000 }
+/* Defaults for XK-EVK-XU416. Override with -D if the app's XN file differs. */
+
+/** xcore clock: XN SystemFrequency. */
+#ifndef FAST_FLASH_CORE_CLOCK_HZ
+#define FAST_FLASH_CORE_CLOCK_HZ       600000000
+#endif
+
+/** Reference clock: XN ReferenceFrequency. */
+#ifndef FAST_FLASH_REFERENCE_CLOCK_HZ
+#define FAST_FLASH_REFERENCE_CLOCK_HZ  100000000
+#endif
+
+/** Maximum QSPI SCLK: libflash's documented limit for quad reads. */
+#ifndef FAST_FLASH_SCLK_HZ
+#define FAST_FLASH_SCLK_HZ             50000000
+#endif
+
+#define FAST_FLASH_SPEC_DEFAULT  {                  \
+    .num_pages     = 0,                             \
+    .core_clock_hz = FAST_FLASH_CORE_CLOCK_HZ,      \
+    .flash_sclk_hz = FAST_FLASH_SCLK_HZ,            \
+  }
 
 #else
 #error "fast_flash: unsupported architecture (needs __XS3A__ or __VX4B__)"

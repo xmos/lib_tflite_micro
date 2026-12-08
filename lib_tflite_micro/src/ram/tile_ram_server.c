@@ -16,15 +16,17 @@
 
 #define TMP_BUF_SIZE_IN_BYTES  1024
 
-void tile_ram_server(chanend_t *c_tile_ram, tile_ram_header_t *headers, int n_tile_ram,
+void tile_ram_server(chanend_t *c_tile_ram, weights_header_t *headers, int n_tile_ram,
                      const int8_t *tile_ram) {
-    #ifdef __XS3A__
+    #if defined(__riscv_xxcore)
+    assert(0 && "tile_ram_server is not supported on VX4");
+    #else
     uint32_t tmp = ((uint32_t*)tile_ram)[0];
     if ((tmp ^ WEIGHTS_IMAGE_VERSION) != 0) {
         printstr("version check error");
         asm("clre; waiteu");
     }
-    memcpy(headers, tile_ram + 4, (n_tile_ram * sizeof(tile_ram_header_t)));
+    memcpy(headers, tile_ram + 4, (n_tile_ram * sizeof(weights_header_t)));
     assert(n_tile_ram == 1);
     int tile_ram_server_alive = 1;
     while(tile_ram_server_alive) {
@@ -47,7 +49,5 @@ void tile_ram_server(chanend_t *c_tile_ram, tile_ram_header_t *headers, int n_ti
             memory_parallel_send(c_tile_ram[i], &((uint8_t *)tile_ram)[byte_address], number_bytes);
         }
     }
-    #elif defined(__VX4B__)
-    assert(0 && "Tile Ram server not supported on VX4!");
     #endif
 }

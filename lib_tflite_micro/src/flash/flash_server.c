@@ -21,7 +21,7 @@ static int flash_version_check(fast_flash_ports_t *qspi) {
 
 
 
-static int flash_server_operate(chanend_t c_flash, flash_t *headers, fast_flash_ports_t *qspi) {
+static int flash_server_operate(chanend_t c_flash, weights_header_t *headers, fast_flash_ports_t *qspi) {
     int address, bytes;
     weights_server_cmd_t cmd;
     cmd = chan_in_word(c_flash);
@@ -45,8 +45,12 @@ static int flash_server_operate(chanend_t c_flash, flash_t *headers, fast_flash_
         }
         address = headers->parameters_start + address;
         for(int i = 0; i < N; i++) {
-            fast_flash_read(qspi, address, size_in_bytes[i]/4, (unsigned *)(target_address[i])
-                , /*When zero, data is directly written into target address*/0);
+            // No channel end: the data goes straight to target_address.
+            fast_flash_read(qspi,
+                            address,
+                            size_in_bytes[i] / 4,
+                            (unsigned *)target_address[i],
+                            0);
             address += size_in_bytes[i];
         }
         chanend_out_end_token(c_flash);
@@ -61,7 +65,7 @@ static int flash_server_operate(chanend_t c_flash, flash_t *headers, fast_flash_
 }
 
 
-void flash_server(chanend_t c_flash[], flash_t headers[], int n_flash,
+void flash_server(chanend_t c_flash[], weights_header_t headers[], int n_flash,
                   fast_flash_ports_t *qspi, fast_flash_spec_t flash_spec[],
                   int n_flash_spec) {
     xassert(n_flash >= 1 && n_flash <= FLASH_SERVER_MAX_CLIENTS);
@@ -75,7 +79,13 @@ void flash_server(chanend_t c_flash[], flash_t headers[], int n_flash,
     xassert(res == 0);
     (void)res;  // only read by xassert, which NDEBUG removes
     
-    fast_flash_read(qspi, /*unsigned addr*/FLASH_IMAGE_HEADERS_OFFSET, /*unsigned word_count*/(n_flash * sizeof(flash_t))/4, /*unsigned read_data[]*/(unsigned*)headers, /*chanend ?c_data_out*/ 0);
+    // Read the client headers into the caller's array.
+    unsigned header_words = n_flash * sizeof(weights_header_t) / 4;
+    fast_flash_read(qspi,
+                    FLASH_IMAGE_HEADERS_OFFSET,
+                    header_words,
+                    (unsigned *)headers,
+                    0);
     
     if (n_flash == 1) {
         while(flash_server_operate(c_flash[0], &headers[0], qspi)) {

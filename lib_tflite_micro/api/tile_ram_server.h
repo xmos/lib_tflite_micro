@@ -4,18 +4,17 @@
  * tile_ram_server: a weights server (see weights_server.h) that serves model
  * parameters from an array in this tile's RAM to a model on another tile.
  *
- * Usage (C, C++ and XC):
+ * Usage (C and C++; from XC, declare tile_ram_server() extern "C"):
  *   extern const int8_t weights[];   // xformer's tile RAM image
- *   tile_ram_header_t   headers[1];
+ *   weights_header_t    headers[1];
  *   tile_ram_server(c_clients, headers, 1, weights);
  *
- * A client stops the server with chan_out_word(c, WEIGHTS_SERVER_QUIT)
- * (XC: c <: WEIGHTS_SERVER_QUIT).
+ * A client stops the server with chan_out_word(c, WEIGHTS_SERVER_QUIT).
  */
 
 #include <stdint.h>
 #include "api.h"               // C_API_START/END, chanend_t
-#include "weights_server.h"    // weights_server_header_t, WEIGHTS_* commands
+#include "weights_server.h"    // weights_header_t, WEIGHTS_* commands
 
 /* ------------------------------------------------------------------------- */
 /* Constants                                                                 */
@@ -23,13 +22,6 @@
 
 /** Maximum number of clients one tile RAM server can serve. */
 #define TILE_RAM_SERVER_MAX_CLIENTS  1
-
-/* ------------------------------------------------------------------------- */
-/* Types                                                                     */
-/* ------------------------------------------------------------------------- */
-
-/** Per-client header, read from the tile RAM image by the server. */
-typedef weights_server_header_t tile_ram_header_t;
 
 /* ------------------------------------------------------------------------- */
 /* API                                                                       */
@@ -50,7 +42,7 @@ C_API_START
  */
 void tile_ram_server(
   chanend_t c_tile_ram_clients[],
-  tile_ram_header_t headers[],
+  weights_header_t headers[],
   int n_tile_ram_clients,
   const int8_t data[]);
 

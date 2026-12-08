@@ -7,9 +7,9 @@
  * protocol can serve it:
  *
  *   - tile_ram_server (src/ram):   weights in another tile's RAM
- *                                   header type: tile_ram_header_t
- *   - flash_server    (src/flash): weights in QSPI flash
- *                                   header type: flash_t (+ FLASH_SERVER_INIT/QUIT)
+ *   - flash_server    (src/flash): weights in QSPI flash (+ FLASH_SERVER_INIT/QUIT)
+ *
+ * Both take one weights_header_t per client.
  *
  * Definitions only; no code. The header layout is produced by xformer
  * (FlashBuilder in xformer/flash.py, Utils/TileRamSupport.cpp).
@@ -34,12 +34,12 @@
  * The main program must allocate one per client before starting the server;
  * the server fills it in from its memory.
  */
-typedef struct weights_server_header {
+typedef struct weights_header {
   int model_start;            ///< Start address for model.
   int parameters_start;       ///< Start address of parameters.
   int operators_start;        ///< Start address for operator-binaries.
   int execute_in_place_start; ///< Start address for execute-in-place code.
-} weights_server_header_t;
+} weights_header_t;
 
 /** Commands a weights server accepts. */
 typedef enum weights_server_cmd {

@@ -12,7 +12,6 @@
 #include <xmos_flash.h>
 #include <xmos_flashdata.h>
 
-#define VX4_REFERENCE_CLOCK_HZ 100000000
 #define READ_CHUNK_WORDS       64
 
 // Note: unlike the XS3 bit-banged reader, libflash's reads already return the
@@ -36,7 +35,7 @@ int fast_flash_connect(fast_flash_ports_t *qspi, const fast_flash_spec_t spec[],
     g_ports.flash_mosi    = 0;   // QSPI only
     g_ports.flash_miso    = 0;
 
-    flash_clock_setup_t setup = {g_spec.flash_sclk_hz, g_spec.core_clock_hz, VX4_REFERENCE_CLOCK_HZ};
+    flash_clock_setup_t setup = {g_spec.flash_sclk_hz, g_spec.core_clock_hz, FAST_FLASH_REFERENCE_CLOCK_HZ};
     flash_clock_config_t clock_config;
     if (flash_clock_make_config(&clock_config, &setup) != 0) return FAST_FLASH_ERROR_CLOCK_CONFIG;
     flash_connect(&g_flash, &g_ports, clock_config);
@@ -77,7 +76,7 @@ static int image_at(int base) {
 
 // Calibrate and enter boost mode using the pattern at pattern_address.
 static int start_boost(unsigned pattern_address, unsigned pattern_version) {
-    flash_clock_setup_t setup = {g_spec.flash_sclk_hz, g_spec.core_clock_hz, VX4_REFERENCE_CLOCK_HZ};
+    flash_clock_setup_t setup = {g_spec.flash_sclk_hz, g_spec.core_clock_hz, FAST_FLASH_REFERENCE_CLOCK_HZ};
     flashboost_clock_config_t boost_config;
     if (flashboost_clock_make_config(&boost_config, &g_flash, &setup,
                                      pattern_address, pattern_version, true) != flashboost_success) {

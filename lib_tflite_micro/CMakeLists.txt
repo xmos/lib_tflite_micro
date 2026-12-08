@@ -1,5 +1,4 @@
 set(LIB_NAME "xtflitemicro" CACHE STRING "Name of the library to be built")
-set(LIB_OUTPUT_DIR "${CMAKE_CURRENT_LIST_DIR}/../lib")
 
 # Remove MSVC Debug runtime checks before configuring lib_nn, which uses /O2.
 if(MSVC)
@@ -11,7 +10,6 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/sources.cmake")
 
 add_library(${LIB_NAME} STATIC)
-set_target_properties(${LIB_NAME} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIB_OUTPUT_DIR}")
 
 target_sources(${LIB_NAME}
     PRIVATE ${TFLM_KERNEL_SOURCES}
@@ -79,9 +77,10 @@ target_compile_options(${LIB_NAME} PRIVATE ${BUILD_FLAGS})
 target_compile_definitions(${LIB_NAME} PUBLIC ${DEFINITIONS})
 target_include_directories(${LIB_NAME} PRIVATE ${ALL_INCLUDES})
 
-# Project install
-install(TARGETS ${LIB_NAME} ARCHIVE DESTINATION "${LIB_OUTPUT_DIR}")
-set(INCLUDE_DIR "${CMAKE_BINARY_DIR}/include")
+# Install: relative destinations, the location is chosen by the consumer
+#   cmake --install <build_dir> --prefix <dir>   ->   <dir>/lib, <dir>/include
+install(TARGETS ${LIB_NAME} ARCHIVE DESTINATION lib)
+set(INCLUDE_DIR include)
 
 # lib_tflite_micro install
 install(DIRECTORY
@@ -128,18 +127,3 @@ install(DIRECTORY "${LIB_NN_ROOT_DIR}/lib_nn"
     FILES_MATCHING PATTERN "*.h"
 )
 
-# Project install target
-add_custom_target(project-install DEPENDS ${LIB_NAME}
-    COMMAND "${CMAKE_COMMAND}" -E rm -rf "${INCLUDE_DIR}"
-    COMMAND "${CMAKE_COMMAND}" --build "${PROJECT_BINARY_DIR}" --target install
-)
-
-# Create zip of lib and headers
-set(PACKAGE_DIR "${CMAKE_BINARY_DIR}/package")
-add_custom_target(create_zip
-    COMMAND ${CMAKE_COMMAND} -E rm -rf "${PACKAGE_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${PACKAGE_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${LIB_OUTPUT_DIR}" "${PACKAGE_DIR}/lib"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/include" "${PACKAGE_DIR}/include"
-    COMMAND ${CMAKE_COMMAND} -E chdir "${PACKAGE_DIR}" ${CMAKE_COMMAND} -E tar "cfv" "${CMAKE_BINARY_DIR}/release_archive.zip" --format=zip lib include
-    DEPENDS project-install)

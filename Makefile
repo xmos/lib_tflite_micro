@@ -20,11 +20,11 @@ build_rvx4:
 	cmake --build build_rvx4 --parallel $(JOBS)
 
 build_install:
-	cmake --install build_xs3 --prefix $(INSTALL_DIR)
-	cmake --install build_vx4 --prefix $(INSTALL_DIR)
+	cmake --install build_xs3 --prefix "$(INSTALL_DIR)"
+	cmake --install build_vx4 --prefix "$(INSTALL_DIR)"
 
 clean:
-	rm -rf build build_xs3 build_vx4 build_rvx4 $(INSTALL_DIR)
+	rm -rf build build_xs3 build_vx4 build_rvx4 install
 
 test:
 	cmake -S host_cmd_line_interpreter -B host_cmd_line_interpreter/build

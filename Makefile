@@ -1,6 +1,6 @@
 .PHONY: patch build build_xs3 build_vx4 build_rvx4 build_install clean test
 
-JOBS := 2
+JOBS := 16
 INSTALL_DIR := install
 
 build:

@@ -31,7 +31,15 @@
 /* Constants                                                                 */
 /* ------------------------------------------------------------------------- */
 
-#define FAST_FLASH_ERROR_NO_IMAGE  (-100)  ///< fast_flash_init(): no weights image found
+/** Return values of fast_flash_connect() and fast_flash_init(). */
+typedef enum {
+  FAST_FLASH_OK                  =  0,  ///< Success.
+  FAST_FLASH_ERROR_BAD_SPEC      = -1,  ///< connect: no device spec given.
+  FAST_FLASH_ERROR_CLOCK_CONFIG  = -2,  ///< connect: requested clocks cannot be configured.
+  FAST_FLASH_ERROR_NO_DEVICE     = -3,  ///< connect: flash device not found.
+  FAST_FLASH_ERROR_NO_IMAGE      = -4,  ///< init: no weights image found.
+  FAST_FLASH_ERROR_TIMING_WINDOW = -5,  ///< init: read timing window too small.
+} fast_flash_error_t;
 
 /* ------------------------------------------------------------------------- */
 /* Types: generic names over the tools' flash types                          */
@@ -75,7 +83,7 @@ C_API_START
  * \param ports   QSPI ports and clock block connected to the flash
  * \param spec    candidate device descriptions (VX4 uses spec[0] only)
  * \param n_spec  number of entries in spec
- * \returns       0, or a negative value on failure
+ * \returns       FAST_FLASH_OK, or a negative fast_flash_error_t
  */
 int fast_flash_connect(
   fast_flash_ports_t *ports,
@@ -88,9 +96,8 @@ int fast_flash_connect(
  * then at address 0 (where "xflash --data" puts it without a boot partition).
  *
  * \param ports  as given to fast_flash_connect()
- * \returns      0 if successful
- *               -1..-5 if the timing window is too small (size 0..4)
- *               FAST_FLASH_ERROR_NO_IMAGE if no weights image is found
+ * \returns      FAST_FLASH_OK, FAST_FLASH_ERROR_NO_IMAGE or
+ *               FAST_FLASH_ERROR_TIMING_WINDOW
  */
 int fast_flash_init(fast_flash_ports_t *ports);
 

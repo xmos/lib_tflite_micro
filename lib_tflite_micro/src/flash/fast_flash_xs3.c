@@ -135,7 +135,10 @@ static int image_at(unsigned base) {
 }
 
 int fast_flash_connect(fast_flash_ports_t *qspi, const fast_flash_spec_t spec[], unsigned n_spec) {
-    return fl_connectToDevice(qspi, spec, n_spec);
+    if (fl_connectToDevice(qspi, spec, n_spec) != 0) {
+        return FAST_FLASH_ERROR_NO_DEVICE;
+    }
+    return FAST_FLASH_OK;
 }
 
 int fast_flash_init(fast_flash_ports_t *qspi) {
@@ -211,7 +214,7 @@ int fast_flash_init(fast_flash_ports_t *qspi) {
     int best_setting = pass_start + (pass_count >> 1); // Pick the middle setting
     
     if (pass_count < 5) {
-        return -1-pass_count;
+        return FAST_FLASH_ERROR_TIMING_WINDOW;
     }
 
     best_read_adj  = (results[best_setting] & 0x06) >> 1;
@@ -221,7 +224,7 @@ int fast_flash_init(fast_flash_ports_t *qspi) {
         port_set_sample_rising_edge(qspi->qspiSIO);
     }
     set_pad_delay(qspi->qspiSIO, (results[best_setting] & 0x38) >> 3);
-    return 0;
+    return FAST_FLASH_OK;
 }
 
 

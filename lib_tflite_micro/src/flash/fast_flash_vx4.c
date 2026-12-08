@@ -29,7 +29,7 @@ static int                 g_reported_base;   // from the partition table, or -1
 static int                 g_boost_active;
 
 int fast_flash_connect(fast_flash_ports_t *qspi, const fast_flash_spec_t spec[], unsigned n_spec) {
-    if (n_spec < 1) return -1;
+    if (n_spec < 1) return FAST_FLASH_ERROR_BAD_SPEC;
     g_spec = spec[0];
 
     g_ports = *qspi;
@@ -38,11 +38,11 @@ int fast_flash_connect(fast_flash_ports_t *qspi, const fast_flash_spec_t spec[],
 
     flash_clock_setup_t setup = {g_spec.flash_sclk_hz, g_spec.core_clock_hz, VX4_REFERENCE_CLOCK_HZ};
     flash_clock_config_t clock_config;
-    if (flash_clock_make_config(&clock_config, &setup) != 0) return -2;
+    if (flash_clock_make_config(&clock_config, &setup) != 0) return FAST_FLASH_ERROR_CLOCK_CONFIG;
     flash_connect(&g_flash, &g_ports, clock_config);
 
     unsigned num_pages = g_spec.num_pages ? g_spec.num_pages : flash_discover_num_pages(&g_flash);
-    if (num_pages == 0) return -3;
+    if (num_pages == 0) return FAST_FLASH_ERROR_NO_DEVICE;
     g_device_bytes = num_pages * 256;
 
     // The partition table only exists if a program image was flashed;
@@ -51,7 +51,7 @@ int fast_flash_connect(fast_flash_ports_t *qspi, const fast_flash_spec_t spec[],
     if (flashdata_mount(&g_flashdata, &g_flash, num_pages) == flashdata_result_success) {
         g_reported_base = flashptn_data_address(&g_flashdata);
     }
-    return 0;
+    return FAST_FLASH_OK;
 }
 
 static unsigned swap_nibbles(unsigned w) {
@@ -116,7 +116,7 @@ int fast_flash_init(fast_flash_ports_t *qspi) {
     if (!g_boost_active) {
         start_boost(g_data_offset, 1);
     }
-    return 0;
+    return FAST_FLASH_OK;
 }
 
 static void read_words(unsigned byte_address, unsigned *dst, unsigned num_words) {

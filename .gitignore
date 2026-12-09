@@ -17,5 +17,6 @@ build/
 .cache
 compile_commands.json
 build*
-lib/*
 .vscode/settings.json
+install/
+*.a

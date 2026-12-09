@@ -57,11 +57,10 @@ def testXcore(hwTarget, toolsVersion) {
     }
 }
 
-def buildInstall(toolsVersion) {
+def buildInstall() {
     stage('Build Install') {
-        withTools(toolsVersion) {
-            sh 'make build_install'
-        }
+        sh 'make build_install'
+        archiveArtifacts artifacts: 'install/**', fingerprint: true
     }
 }
 
@@ -92,13 +91,8 @@ def buildAndTest(platform) {
             buildXcore('build_rvx4', params.TOOLS_VERSION_RVX)
             // testXcore('vx4-clang', params.TOOLS_VERSION_RVX)
 
-            // Install
-            buildInstall(params.TOOLS_VERSION_XS)
-
-            // archive
-            def archivePath = "build_xs3/release_archive_${platform}.zip"
-            sh "cmake -E rename build_xs3/release_archive.zip ${archivePath}"
-            archiveArtifacts artifacts: archivePath, fingerprint: true
+            // Install all device libs + headers into one folder and archive it
+            buildInstall()
         }
     } 
     finally {

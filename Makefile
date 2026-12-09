@@ -1,6 +1,7 @@
 .PHONY: patch build build_xs3 build_vx4 build_rvx4 build_install clean test
 
 JOBS := 16
+INSTALL_DIR := install
 
 build:
 	cmake -G "Unix Makefiles" -B build
@@ -19,12 +20,11 @@ build_rvx4:
 	cmake --build build_rvx4 --parallel $(JOBS)
 
 build_install:
-	cmake --build build_xs3 --target project-install --parallel $(JOBS)
-	cmake --build build_xs3 --target create_zip --parallel $(JOBS)
+	cmake --install build_xs3 --prefix "$(INSTALL_DIR)"
+	cmake --install build_vx4 --prefix "$(INSTALL_DIR)"
 
 clean:
-	rm -rf build build_xs3 build_vx4 build_rvx4
-	rm -f lib/*.a
+	rm -rf build build_xs3 build_vx4 build_rvx4 install
 
 test:
 	cmake -S host_cmd_line_interpreter -B host_cmd_line_interpreter/build

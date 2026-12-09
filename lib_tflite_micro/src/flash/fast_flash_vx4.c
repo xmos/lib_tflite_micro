@@ -76,7 +76,8 @@ static int image_at(int base) {
 
 // Calibrate and enter boost mode using the pattern at pattern_address.
 static int start_boost(unsigned pattern_address, unsigned pattern_version) {
-    flash_clock_setup_t setup = {g_spec.flash_sclk_hz, g_spec.core_clock_hz, FAST_FLASH_REFERENCE_CLOCK_HZ};
+    unsigned boost_hz = g_spec.boost_sclk_hz ? g_spec.boost_sclk_hz : g_spec.flash_sclk_hz;
+    flash_clock_setup_t setup = {boost_hz, g_spec.core_clock_hz, FAST_FLASH_REFERENCE_CLOCK_HZ};
     flashboost_clock_config_t boost_config;
     if (flashboost_clock_make_config(&boost_config, &g_flash, &setup,
                                      pattern_address, pattern_version, true) != flashboost_success) {

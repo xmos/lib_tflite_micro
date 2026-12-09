@@ -64,6 +64,7 @@ typedef struct {
   unsigned num_pages;      ///< Number of 256-byte pages; 0 = discover via SFDP.
   unsigned core_clock_hz;  ///< xcore clock frequency.
   unsigned flash_sclk_hz;  ///< Maximum QSPI SCLK for the board/device.
+  unsigned boost_sclk_hz;  ///< QSPI SCLK for boost reads; 0 = flash_sclk_hz.
 } fast_flash_spec_t;
 
 /* Defaults for XK-EVK-XU416. Override with -D if the app's XN file differs. */
@@ -83,10 +84,19 @@ typedef struct {
 #define FAST_FLASH_SCLK_HZ             50000000
 #endif
 
+/** QSPI SCLK for boost reads (the weights), via FAST_FLASH_SPEC_DEFAULT.
+ * Boost reads are calibrated against the image's timing pattern, and fall
+ * back to plain reads at FAST_FLASH_SCLK_HZ if no reliable setting is found.
+ * Define it when building the app (e.g. -DFAST_FLASH_BOOST_SCLK_HZ=100000000). */
+#ifndef FAST_FLASH_BOOST_SCLK_HZ
+#define FAST_FLASH_BOOST_SCLK_HZ       FAST_FLASH_SCLK_HZ
+#endif
+
 #define FAST_FLASH_SPEC_DEFAULT  {                  \
     .num_pages     = 0,                             \
     .core_clock_hz = FAST_FLASH_CORE_CLOCK_HZ,      \
     .flash_sclk_hz = FAST_FLASH_SCLK_HZ,            \
+    .boost_sclk_hz = FAST_FLASH_BOOST_SCLK_HZ,      \
   }
 
 #else

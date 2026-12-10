@@ -1636,10 +1636,10 @@ inline void *%PREFIX%input_ptr(int index) {
 }
 size_t %PREFIX%input_size(int index);
 inline int %PREFIX%input_dims_len(int index) {
-  return %PREFIX%input(index)->dims->data[0];
+  return %PREFIX%input(index)->dims->size;
 }
 inline int *%PREFIX%input_dims(int index) {
-  return &%PREFIX%input(index)->dims->data[1];
+  return %PREFIX%input(index)->dims->data;
 }
 
 inline void *%PREFIX%output_ptr(int index) {
@@ -1647,10 +1647,10 @@ inline void *%PREFIX%output_ptr(int index) {
 }
 size_t %PREFIX%output_size(int index);
 inline int %PREFIX%output_dims_len(int index) {
-  return %PREFIX%output(index)->dims->data[0];
+  return %PREFIX%output(index)->dims->size;
 }
 inline int *%PREFIX%output_dims(int index) {
-  return &%PREFIX%output(index)->dims->data[1];
+  return %PREFIX%output(index)->dims->data;
 }
 // Only returns valid value if input is quantized
 inline int32_t %PREFIX%input_zeropoint(int index) {

@@ -1,6 +1,9 @@
+// VX4 port of the XS3 bit-banged read loop (fast_flash_read_loop_xs3.S).
+// Disabled, kept for reference only: the VX4 backend (fast_flash_vx4.c) reads
+// through the tools' libflash and does not call fast_read_loop.
 #include "api.h"
 
-#if defined(__VX4B__)
+#if 0 // defined(__VX4B__)
 
 	.text
 

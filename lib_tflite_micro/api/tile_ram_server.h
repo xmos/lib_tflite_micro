@@ -1,38 +1,49 @@
-#ifndef _tile_ram_server_h_
-#define _tile_ram_server_h_
-
-#include "flash_server.h"
+#pragma once
 
 /**
- * Function that runs a flash-server. A flash server is a thread that serves one
- * or more clients. There is one flash server per flash-device, and the server
- * can serve clients on one or more tiles.
+ * tile_ram_server: a weights server (see weights_server.h) that serves model
+ * parameters from an array in this tile's RAM to a model on another tile.
  *
- * The flash server takes the following commands:
- *   - Read a whole model from the flash.
- *   - Read some parameters from the flash
- *   - (future extension) Read code for an operator from flash
+ * Usage (C and C++; from XC, declare tile_ram_server() extern "C"):
+ *   extern const int8_t weights[];   // xformer's tile RAM image
+ *   weights_header_t    headers[1];
+ *   tile_ram_server(c_clients, headers, 1, weights);
  *
- * This function does, at present, never return. It could be made to return if
- * all clients close their connection
- *
- * \param c_tile_ram_clients Array of channels; one per client.
- *                          Each client is served in turn
- *                          NOTE MUST BE 1 FOR NOW
- * \param headers           Space to store a header for each client
- *                          The header for the client describes the local
- *                          "filesystem" for that client
- * \param n_tile_ram_clients Number of clients. The
- *                          arrays in the first and second parameters should have this many entries
- * \param data              Tile ram data
- * \param n_tile_ram_flash  Number of bytes in array
+ * A client stops the server with chan_out_word(c, WEIGHTS_SERVER_QUIT).
  */
-#ifdef __XC__
-void tile_ram_server(chanend c_tile_ram_clients[], flash_t headers[],
-                     int n_tile_ram_clients, const int8_t data[]);
-#else
-void tile_ram_server(chanend_t *c_tile_ram_clients, flash_t *headers,
-                     int n_tile_ram_clients, const int8_t *data);
-#endif
 
-#endif
+#include <stdint.h>
+#include "api.h"               // C_API_START/END, chanend_t
+#include "weights_server.h"    // weights_header_t, WEIGHTS_* commands
+
+/* ------------------------------------------------------------------------- */
+/* Constants                                                                 */
+/* ------------------------------------------------------------------------- */
+
+/** Maximum number of clients one tile RAM server can serve. */
+#define TILE_RAM_SERVER_MAX_CLIENTS  1
+
+/* ------------------------------------------------------------------------- */
+/* API                                                                       */
+/* ------------------------------------------------------------------------- */
+
+C_API_START
+
+/** Run a tile RAM server. Checks the image version, reads the client headers,
+ * then serves client requests until the client sends WEIGHTS_SERVER_QUIT.
+ *
+ * Reads are sent with the parallel transport, so the client's model must be
+ * compiled with at least four threads (XS3 only).
+ *
+ * \param c_tile_ram_clients  channel ends, one per client
+ * \param headers             space for one header per client, filled from data
+ * \param n_tile_ram_clients  number of clients, 1..TILE_RAM_SERVER_MAX_CLIENTS
+ * \param data                tile RAM image (xformer output)
+ */
+void tile_ram_server(
+  chanend_t c_tile_ram_clients[],
+  weights_header_t headers[],
+  int n_tile_ram_clients,
+  const int8_t data[]);
+
+C_API_END

@@ -100,6 +100,7 @@ install(DIRECTORY
 )
 install(FILES
     "${TFLIB_DIR}/api/api.h"
+    "${TFLIB_DIR}/api/weights_server.h"
     "${TFLIB_DIR}/api/flash_server.h"
     "${TFLIB_DIR}/api/fast_flash.h"
     "${TFLIB_DIR}/api/ioserver.h"

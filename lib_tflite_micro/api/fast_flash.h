@@ -1,73 +1,133 @@
-#ifndef _FAST_FLASH_H_
-#define _FAST_FLASH_H_
+#pragma once
 
-#include "api.h"
-
-#ifdef __XC__
-#define chanend_t chanend
-#else
-#include <xcore/chanend.h>
-#endif
-
-#ifdef __XS3A__
-#include <quadflash.h>
-#elif defined(__VX4B__)
-
-typedef struct {
-  unsigned qspiCS;
-  unsigned qspiSCLK;
-  unsigned qspiSIO;
-  unsigned qspiClkblk;
-} fl_QSPIPorts;
-
-typedef struct {
-  unsigned int byte_address;  // Address in flash
-  unsigned int byte_count;    // Number of bytes to read/write
-} fl_QuadDeviceSpec;
-
-static inline int fl_connectToDevice(fl_QSPIPorts *QSPI, const fl_QuadDeviceSpec spec[], unsigned n) { return -1; }
-
-#endif
-
-/** Fast flash library.
- * Before calling any of the functions in here, lib_quad_flash must be initialised as normal by using
- * fl_connectToDevice(qspi, flash_spec, n_flash_spec).
- * After that, a call to fast_flash_init shall be made.
- * After that, a sequence of calls to fast_flash_read can be made.
+/**
+ * fast_flash: calibrated, high-speed reads of the weights image from QSPI flash.
  *
- * The data partition must start with the following 32 bytes: **NOTE: REMOVE THE +4 in fast_flash_init**
+ * Backends (one per architecture, same API):
+ *   XS3  src/flash/fast_flash_xs3.c   libquadflash + bit-banged read loop
+ *   VX4  src/flash/fast_flash_vx4.c   libflash / libflashdata boost reads
+ *
+ * Usage:
+ *   fast_flash_ports_t ports  = { CS, SCLK, SIO, CLKBLK };
+ *   fast_flash_spec_t  spec[] = { FAST_FLASH_SPEC_DEFAULT };
+ *   fast_flash_connect(&ports, spec, 1);
+ *   fast_flash_init(&ports);
+ *   fast_flash_read(&ports, addr, word_count, buf, 0);
+ *
+ * The weights image (xformer's generate_flash(), layout in
+ * src/flash/flash_image.h) starts with a 32-byte training pattern, used to
+ * calibrate the read timing. Like everything in the image it is
+ * nibble-reversed before being written to flash, and read back un-reversed:
  *
  *   0xff, 0x00, 0x0f, 0x0f, 0x0f, 0x0f, 0x0f, 0x0f,
  *   0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00,
  *   0x31, 0xf7, 0xce, 0x08, 0x31, 0xf7, 0xce, 0x08,
  *   0x9c, 0x63, 0x9c, 0x63, 0x9c, 0x63, 0x9c, 0x63
- * 
- * This pattern is designed to create maximum difficulties electrically and is used
- * to calibrate the electrical settings. Note that this pattern must be nibble reversed
- * before being written to flash; just like all other data.
- * The rest of the data partition can be used as normal
  */
 
-/** Function that initialises the fast_flash library
- *
- * \param      qspi        ports that connect to flash
- *
- * \returns    a negative value of -1..-5 if the window is too small (size 0..4)
- *             zero if successful
- */
-int fast_flash_init(fl_QSPIPorts *qspi);
+#include "api.h"               // C_API_START/END, chanend_t, __VX4B__
 
-/** Function that reads a sequential set of bytes from memory.
- * This function assumes that nibbles have been reversed ((x << 4) & 0xf0 | (x >> 4) & 0x0f)
- * before the data was written to flash.
- * Note that reading 32 bytes from offset 0 shall yield the special pattern above.
- *
- * \param      qspi        ports that connect to flash
- * \param      addr        address in flash data segment
- * \param      word_count  Number of words to read
- * \param      read_data   array to store data in to.
- * \param      c_out_data  optional channel end over which data is out() instead.
- */
-void fast_flash_read(fl_QSPIPorts *qspi, unsigned addr, unsigned word_count, unsigned read_data[], chanend_t c_data_out);
+/* ------------------------------------------------------------------------- */
+/* Constants                                                                 */
+/* ------------------------------------------------------------------------- */
 
+/** Return values of fast_flash_connect() and fast_flash_init(). */
+typedef enum {
+  FAST_FLASH_OK                  =  0,  ///< Success.
+  FAST_FLASH_ERROR_BAD_SPEC      = -1,  ///< connect: no device spec given.
+  FAST_FLASH_ERROR_CLOCK_CONFIG  = -2,  ///< connect: requested clocks cannot be configured.
+  FAST_FLASH_ERROR_NO_DEVICE     = -3,  ///< connect: flash device not found.
+  FAST_FLASH_ERROR_NO_IMAGE      = -4,  ///< init: no weights image found.
+  FAST_FLASH_ERROR_TIMING_WINDOW = -5,  ///< init: read timing window too small.
+} fast_flash_error_t;
+
+/* ------------------------------------------------------------------------- */
+/* Types: generic names over the tools' flash types                          */
+/* ------------------------------------------------------------------------- */
+
+#if defined(__XS3A__)
+
+#include <quadflash.h>         // fl_QSPIPorts, fl_QuadDeviceSpec (libquadflash)
+#include <QuadSpecMacros.h>    // FL_QUADDEVICE_DEFAULT
+
+#define FAST_FLASH_SPEC_DEFAULT  FL_QUADDEVICE_DEFAULT
+
+typedef fl_QSPIPorts      fast_flash_ports_t;
+typedef fl_QuadDeviceSpec fast_flash_spec_t;
+
+#elif defined(__VX4B__)
+
+#include <xmos_flash.h>        // flash_ports_t (libflash)
+
+typedef flash_ports_t fast_flash_ports_t;
+typedef struct {
+  unsigned core_clock_hz;       ///< xcore system frequency.
+  unsigned reference_clock_hz;  ///< xcore reference clock frequency.
+} fast_flash_spec_t;
+
+/* Defaults for XK-EVK-XU416. Override with -D if the app runs other clocks. */
+
+/** xcore system frequency. */
+#ifndef FAST_FLASH_CORE_CLOCK_HZ
+#define FAST_FLASH_CORE_CLOCK_HZ       600000000
 #endif
+
+/** xcore reference clock frequency. */
+#ifndef FAST_FLASH_REFERENCE_CLOCK_HZ
+#define FAST_FLASH_REFERENCE_CLOCK_HZ  100000000
+#endif
+
+#define FAST_FLASH_SPEC_DEFAULT  {                       \
+    .core_clock_hz      = FAST_FLASH_CORE_CLOCK_HZ,      \
+    .reference_clock_hz = FAST_FLASH_REFERENCE_CLOCK_HZ, \
+  }
+
+#else
+#error "fast_flash: unsupported architecture (needs __XS3A__ or __VX4B__)"
+#endif
+
+/* ------------------------------------------------------------------------- */
+/* API                                                                       */
+/* ------------------------------------------------------------------------- */
+
+C_API_START
+
+/** Connect to the flash device.
+ *
+ * \param ports   QSPI ports and clock block connected to the flash
+ * \param spec    candidate device descriptions (VX4 uses spec[0] only)
+ * \param n_spec  number of entries in spec
+ * \returns       FAST_FLASH_OK, or a negative fast_flash_error_t
+ */
+int fast_flash_connect(
+  fast_flash_ports_t *ports,
+  const fast_flash_spec_t spec[],
+  unsigned n_spec);
+
+/** Find the weights image and calibrate the read timing.
+ *
+ * The image is looked for at the data partition base reported by the tools,
+ * then at address 0 (where "xflash --data" puts it without a boot partition).
+ *
+ * \param ports  as given to fast_flash_connect()
+ * \returns      FAST_FLASH_OK, FAST_FLASH_ERROR_NO_IMAGE or
+ *               FAST_FLASH_ERROR_TIMING_WINDOW
+ */
+int fast_flash_init(fast_flash_ports_t *ports);
+
+/** Read words from the weights image.
+ *
+ * \param ports       as given to fast_flash_connect()
+ * \param addr        byte address in the weights image
+ * \param word_count  number of words to read
+ * \param read_data   destination (unused if c_data_out is set)
+ * \param c_data_out  channel end to output the data on instead, or 0
+ */
+void fast_flash_read(
+  fast_flash_ports_t *ports,
+  unsigned addr,
+  unsigned word_count,
+  unsigned read_data[],
+  chanend_t c_data_out);
+
+C_API_END

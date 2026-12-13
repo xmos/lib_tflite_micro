@@ -1625,6 +1625,7 @@ inline size_t %PREFIX%inputs() {
   return )" + std::to_string(inputTensorIndices_[0].size()) +
                      R"(;
 }
+                     
 // Returns the number of output tensors.
 inline size_t %PREFIX%outputs() {
   return )" + std::to_string(outputTensorIndices_[0].size()) +
@@ -1634,10 +1635,13 @@ inline size_t %PREFIX%outputs() {
 inline void *%PREFIX%input_ptr(int index) {
   return %PREFIX%input(index)->data.data;
 }
+
 size_t %PREFIX%input_size(int index);
+
 inline int %PREFIX%input_dims_len(int index) {
   return %PREFIX%input(index)->dims->size;
 }
+
 inline int *%PREFIX%input_dims(int index) {
   return %PREFIX%input(index)->dims->data;
 }
@@ -1645,25 +1649,32 @@ inline int *%PREFIX%input_dims(int index) {
 inline void *%PREFIX%output_ptr(int index) {
   return %PREFIX%output(index)->data.data;
 }
+
 size_t %PREFIX%output_size(int index);
+
 inline int %PREFIX%output_dims_len(int index) {
   return %PREFIX%output(index)->dims->size;
 }
+
 inline int *%PREFIX%output_dims(int index) {
   return %PREFIX%output(index)->dims->data;
 }
+
 // Only returns valid value if input is quantized
 inline int32_t %PREFIX%input_zeropoint(int index) {
   return %PREFIX%input(index)->params.zero_point;
 }
+
 // Only returns valid value if input is quantized
 inline float %PREFIX%input_scale(int index) {
   return %PREFIX%input(index)->params.scale;
 }
+
 // Only returns valid value if output is quantized
 inline int32_t %PREFIX%output_zeropoint(int index) {
   return %PREFIX%output(index)->params.zero_point;
 }
+
 // Only returns valid value if output is quantized
 inline float %PREFIX%output_scale(int index) {
   return %PREFIX%output(index)->params.scale;

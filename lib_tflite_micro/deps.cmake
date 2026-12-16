@@ -1,7 +1,8 @@
 include(FetchContent)
 
-set(LIB_NN_REPOSITORY       "https://github.com/xmos/lib_nn.git")
-set(LIB_NN_TAG              "v0.7.0")
+set(LIB_NN_REPOSITORY       "https://github.com/JasonSun-AI/lib_nn.git")
+set(LIB_NN_TAG              "148fcf4c3c5a6b99bb01065e8b5f43e225e4f2c4")   # lib_nn PR301
+
 set(LIB_XUD_REPOSITORY      "https://github.com/xmos/lib_xud.git")
 set(LIB_XUD_TAG             "v2.4.0")
 

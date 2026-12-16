@@ -112,8 +112,8 @@ int inference_engine_load_model(inference_engine *ie, uint32_t model_bytes,
       // Set target arch based on the compiled model
       if(shared_config_ptr->target_arch == nn_target_arch_t::TARGET_ARCH_XS3A){
         SetNNTargetArch(nn_target_arch_t::TARGET_ARCH_XS3A);
-      } else if(shared_config_ptr->target_arch == nn_target_arch_t::TARGET_ARCH_VX4A) {
-        SetNNTargetArch(nn_target_arch_t::TARGET_ARCH_VX4A);
+      } else if(shared_config_ptr->target_arch == nn_target_arch_t::TARGET_ARCH_VX4B) {
+        SetNNTargetArch(nn_target_arch_t::TARGET_ARCH_VX4B);
       } else {
         assert(false && "Arch not defined!");
       }

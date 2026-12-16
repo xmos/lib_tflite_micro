@@ -519,7 +519,7 @@ void tflmc::Compiler::writeSource(std::ostream &out) {
 #ifdef __XS3A__
 static_assert()" << sharedCfg_->target_arch << R"( == )"<< nn_target_arch_t::TARGET_ARCH_XS3A << R"(, "Model has not been compiled for XS3A!");
 #elif __VX4B__
-static_assert()" << sharedCfg_->target_arch << R"( == )"<< nn_target_arch_t::TARGET_ARCH_VX4A << R"(, "Model has not been compiled for VX4B!");
+static_assert()" << sharedCfg_->target_arch << R"( == )"<< nn_target_arch_t::TARGET_ARCH_VX4B << R"(, "Model has not been compiled for VX4B!");
 #endif
 
 // Check lib_nn and lib_tflite_micro versions
@@ -1232,8 +1232,8 @@ TfLiteStatus )"
   SetNNTargetArch()";
   if(sharedCfg_->target_arch == nn_target_arch_t::TARGET_ARCH_XS3A){
     wr << R"(nn_target_arch_t::TARGET_ARCH_XS3A);)";
-  } else if(sharedCfg_->target_arch == nn_target_arch_t::TARGET_ARCH_VX4A) {
-    wr << R"(nn_target_arch_t::TARGET_ARCH_VX4A);)";
+  } else if(sharedCfg_->target_arch == nn_target_arch_t::TARGET_ARCH_VX4B) {
+    wr << R"(nn_target_arch_t::TARGET_ARCH_VX4B);)";
   } else {
     assert(false && "Arch not defined!");
   }

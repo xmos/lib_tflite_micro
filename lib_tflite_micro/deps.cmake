@@ -1,6 +1,6 @@
 include(FetchContent)
 
-set(LIB_NN_REPOSITORY       "git@github.com:xmos/lib_nn.git")
+set(LIB_NN_REPOSITORY       "https://github.com/xmos/lib_tflite_micro.git")
 set(LIB_NN_TAG              "develop")
 
 set(LIB_XUD_REPOSITORY      "https://github.com/xmos/lib_xud.git")

@@ -1439,10 +1439,9 @@ extern "C" void par_invoke_)"
      << numXCThreads_ << R"((thread_info_t *thread_info, void (*f)());
 
 )";
-wr<<R"(#if defined(__xcore__)
-#pragma stackfunction 1000
-#endif
-TfLiteStatus )"
+// Let the mapper account for the worker stacks in par_invoke_* and propagate
+// that requirement through invoke() and ioserver().
+wr << R"(TfLiteStatus )"
      << prefix_ << R"(invoke() {
 
 #ifdef TFLMC_XCORE_PROFILE
@@ -1516,7 +1515,6 @@ extern int read_sswitch_reg(unsigned tile, unsigned reg, unsigned *data);
 extern int write_sswitch_reg(unsigned tile, unsigned reg, unsigned data);
 }
 
-#pragma stackfunction 1000
 void )"
      << prefix_ << R"(ioserver(chanend_t c) {
     unsigned tensor_num = 0;

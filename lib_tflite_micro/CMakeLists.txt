@@ -32,7 +32,6 @@ if(CMAKE_SYSTEM_PROCESSOR STREQUAL XCORE_XS3A)
     set_target_properties(${LIB_NAME} PROPERTIES OUTPUT_NAME "${LIB_NAME}_xs3a")
     set(BUILD_FLAGS
         "-O3"
-        "-g"
         "-mcmodel=large"
         "-Wno-xcore-fptrgroup"
         "-Wno-bidirectional-buffered-port"
@@ -48,7 +47,6 @@ elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL XCORE_VX4 OR CMAKE_SYSTEM_PROCESSOR STREQ
     target_link_options(${LIB_NAME} INTERFACE "-Wl,--gc-sections")
     set(BUILD_FLAGS
         "-O3"
-        "-g"
         "-Wno-fptrgroup"
         "-ffunction-sections"
         "-fdata-sections"
